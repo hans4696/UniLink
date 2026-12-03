@@ -232,6 +232,15 @@ try {
                 $conn->rollback();
                 json_response(['success' => false, 'message' => 'Major, Gender, and Nationality are required for students.'], 422);
             }
+            $chkMaj = $conn->prepare("SELECT Major_ID FROM MAJOR WHERE Major_ID = ? LIMIT 1");
+            $chkMaj->bind_param('s', $majorId);
+            $chkMaj->execute();
+            if (!$chkMaj->get_result()->fetch_assoc()) {
+                $chkMaj->close();
+                $conn->rollback();
+                json_response(['success' => false, 'message' => 'Selected Major is invalid.'], 422);
+            }
+            $chkMaj->close();
             $dupM = $conn->prepare("SELECT Student_ID FROM STUDENT WHERE LOWER(MatricNumber) = LOWER(?) LIMIT 1");
             $dupM->bind_param('s', $code);
             $dupM->execute();
@@ -350,6 +359,15 @@ try {
             $majorId     = trim((string) ($body['major_id'] ?? ''));
             $gender      = trim((string) ($body['gender'] ?? 'Male'));
             $nationality = trim((string) ($body['nationality'] ?? 'Malaysian'));
+            $chkMaj = $conn->prepare("SELECT Major_ID FROM MAJOR WHERE Major_ID = ? LIMIT 1");
+            $chkMaj->bind_param('s', $majorId);
+            $chkMaj->execute();
+            if (!$chkMaj->get_result()->fetch_assoc()) {
+                $chkMaj->close();
+                $conn->rollback();
+                json_response(['success' => false, 'message' => 'Selected Major is invalid.'], 422);
+            }
+            $chkMaj->close();
             $updS = $conn->prepare("UPDATE STUDENT SET StudentName = ?, MatricNumber = ?, Major_ID = ?, Gender = ?, Nationality = ? WHERE Account_ID = ?");
             $updS->bind_param('ssssss', $name, $code, $majorId, $gender, $nationality, $accId);
             $updS->execute();

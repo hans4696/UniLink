@@ -12,15 +12,22 @@ $admin       = get_admin_profile($conn, (string) $user['Account_ID']);
 $allTerms    = get_all_academic_terms($conn);
 $workingTerm = get_admin_working_term($conn);
 
-$activeTab  = in_array($_GET['tab'] ?? 'students', ['students', 'lecturers', 'admins'], true) ? $_GET['tab'] : 'students';
+$rawTab     = (string) ($_GET['tab'] ?? 'students');
+$activeTab  = in_array($rawTab, ['students', 'lecturers', 'admins'], true) ? $rawTab : 'students';
 $q          = trim((string) ($_GET['q'] ?? ''));
 $fMajor     = trim((string) ($_GET['major_id'] ?? ''));
 $fFaculty   = trim((string) ($_GET['faculty_id'] ?? ''));
 $fReg       = trim((string) ($_GET['reg'] ?? ''));
 $fStatus    = trim((string) ($_GET['status'] ?? ''));
 
-$majors    = $conn->query("SELECT Major_ID, MajorName FROM MAJOR ORDER BY MajorName ASC")->fetch_all(MYSQLI_ASSOC);
 $faculties = $conn->query("SELECT Faculty_ID, FacultyName FROM FACULTY ORDER BY FacultyName ASC")->fetch_all(MYSQLI_ASSOC);
+$degrees   = $conn->query("SELECT Degree_ID, Faculty_ID, DegreeName, StudyLevel FROM DEGREE ORDER BY StudyLevel ASC, DegreeName ASC")->fetch_all(MYSQLI_ASSOC);
+$majors    = $conn->query("
+    SELECT m.Major_ID, m.Degree_ID, m.MajorName, d.Faculty_ID, d.DegreeName, d.StudyLevel
+    FROM MAJOR m
+    INNER JOIN DEGREE d ON d.Degree_ID = m.Degree_ID
+    ORDER BY m.MajorName ASC
+")->fetch_all(MYSQLI_ASSOC);
 
 // Fetch Students
 $sWhere  = ["a.UserRole = 'STUDENT'"];
@@ -50,10 +57,15 @@ if ($fStatus !== '') {
 
 $sSql = "
     SELECT a.Account_ID, a.Email, a.PhoneNo, a.IsRegistered, a.AccountStatus, a.MustChangePassword,
-           s.Student_ID, s.StudentName, s.MatricNumber, s.Gender, s.Nationality, s.Major_ID, m.MajorName
+           s.Student_ID, s.StudentName, s.MatricNumber, s.Gender, s.Nationality,
+           s.Major_ID, m.MajorName,
+           d.Degree_ID, d.DegreeName, d.StudyLevel,
+           f.Faculty_ID, f.FacultyName
     FROM ACCOUNT a
     INNER JOIN STUDENT s ON s.Account_ID = a.Account_ID
     INNER JOIN MAJOR m ON m.Major_ID = s.Major_ID
+    INNER JOIN DEGREE d ON d.Degree_ID = m.Degree_ID
+    INNER JOIN FACULTY f ON f.Faculty_ID = d.Faculty_ID
     WHERE " . implode(' AND ', $sWhere) . "
     ORDER BY s.MatricNumber ASC
 ";
@@ -203,7 +215,10 @@ render_admin_header([
                 <div style="font-weight:500;"><?= e($st['StudentName']) ?></div>
                 <div style="font-size:12px;color:var(--text-secondary);"><?= e($st['Email']) ?></div>
               </td>
-              <td><?= e($st['MajorName']) ?></td>
+              <td>
+                <div style="font-weight:500;"><?= e($st['MajorName']) ?></div>
+                <div style="font-size:12px;color:var(--text-secondary);"><?= e($st['StudyLevel'] . ' · ' . $st['DegreeName']) ?></div>
+              </td>
               <td>
                 <span class="badge <?= (int) $st['IsRegistered'] === 1 ? 'badge--green' : 'badge--amber' ?>">
                   <?= (int) $st['IsRegistered'] === 1 ? 'Registered' : 'Pending OTP' ?>
@@ -357,12 +372,24 @@ render_admin_header([
         <!-- Student Fields -->
         <div id="um-student-fields" class="form-grid-2">
           <div class="form-group">
-            <label for="um-major" class="form-label">Major</label>
-            <select id="um-major" class="form-select">
-              <?php foreach ($majors as $mj): ?>
-                <option value="<?= e($mj['Major_ID']) ?>"><?= e($mj['MajorName']) ?></option>
+            <label for="um-stu-faculty" class="form-label">Faculty</label>
+            <select id="um-stu-faculty" class="form-select">
+              <?php foreach ($faculties as $f): ?>
+                <option value="<?= e($f['Faculty_ID']) ?>"><?= e($f['FacultyName']) ?></option>
               <?php endforeach; ?>
             </select>
+          </div>
+          <div class="form-group">
+            <label for="um-stu-level" class="form-label">Study Level</label>
+            <select id="um-stu-level" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="um-stu-degree" class="form-label">Degree</label>
+            <select id="um-stu-degree" class="form-select"></select>
+          </div>
+          <div class="form-group">
+            <label for="um-major" class="form-label">Major</label>
+            <select id="um-major" class="form-select"></select>
           </div>
           <div class="form-group">
             <label for="um-gender" class="form-label">Gender</label>
@@ -503,9 +530,98 @@ render_admin_header([
 </div>
 
 <?php
-$usersScript = <<<'HTML'
+$degreesJson = json_encode($degrees, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+$majorsJson  = json_encode($majors, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+
+$academicDataScript = "<script>window.__USER_ACADEMIC_DATA__ = { degrees: {$degreesJson}, majors: {$majorsJson} };</script>\n";
+
+$usersScript = $academicDataScript . <<<'HTML'
 <script>
 (function () {
+  const academicData = window.__USER_ACADEMIC_DATA__ || { degrees: [], majors: [] };
+  const stuFacultyEl = document.getElementById('um-stu-faculty');
+  const stuLevelEl   = document.getElementById('um-stu-level');
+  const stuDegreeEl  = document.getElementById('um-stu-degree');
+  const stuMajorEl   = document.getElementById('um-major');
+
+  function populateStuMajors(degreeId, desiredMajorId) {
+    if (!stuMajorEl) return;
+    const list = academicData.majors.filter((m) => m.Degree_ID === degreeId);
+    if (list.length === 0) {
+      stuMajorEl.innerHTML = '<option value="">No majors offered under this degree</option>';
+      stuMajorEl.value = '';
+      return;
+    }
+    stuMajorEl.innerHTML = list.map((m) =>
+      '<option value="' + UniLinkUI.escapeHtml(m.Major_ID) + '">' + UniLinkUI.escapeHtml(m.MajorName) + '</option>'
+    ).join('');
+    if (desiredMajorId && list.some((m) => m.Major_ID === desiredMajorId)) {
+      stuMajorEl.value = desiredMajorId;
+    } else {
+      stuMajorEl.value = list[0].Major_ID;
+    }
+  }
+
+  function populateStuDegrees(facultyId, level, desiredDegreeId, desiredMajorId) {
+    if (!stuDegreeEl) return;
+    const list = academicData.degrees.filter((d) => d.Faculty_ID === facultyId && d.StudyLevel === level);
+    if (list.length === 0) {
+      stuDegreeEl.innerHTML = '<option value="">No degrees available</option>';
+      stuDegreeEl.value = '';
+      populateStuMajors('', '');
+      return;
+    }
+    stuDegreeEl.innerHTML = list.map((d) =>
+      '<option value="' + UniLinkUI.escapeHtml(d.Degree_ID) + '">' + UniLinkUI.escapeHtml(d.DegreeName) + '</option>'
+    ).join('');
+    const chosenDegreeId = (desiredDegreeId && list.some((d) => d.Degree_ID === desiredDegreeId))
+      ? desiredDegreeId
+      : list[0].Degree_ID;
+    stuDegreeEl.value = chosenDegreeId;
+    populateStuMajors(chosenDegreeId, desiredMajorId);
+  }
+
+  function populateStuLevels(facultyId, desiredLevel, desiredDegreeId, desiredMajorId) {
+    if (!stuLevelEl) return;
+    const levels = Array.from(new Set(
+      academicData.degrees
+        .filter((d) => d.Faculty_ID === facultyId)
+        .map((d) => d.StudyLevel)
+    ));
+    if (levels.length === 0) {
+      stuLevelEl.innerHTML = '<option value="">No study levels offered</option>';
+      stuLevelEl.value = '';
+      populateStuDegrees('', '', '', '');
+      return;
+    }
+    stuLevelEl.innerHTML = levels.map((lvl) =>
+      '<option value="' + UniLinkUI.escapeHtml(lvl) + '">' + UniLinkUI.escapeHtml(lvl) + '</option>'
+    ).join('');
+    const chosenLevel = (desiredLevel && levels.includes(desiredLevel)) ? desiredLevel : levels[0];
+    stuLevelEl.value = chosenLevel;
+    populateStuDegrees(facultyId, chosenLevel, desiredDegreeId, desiredMajorId);
+  }
+
+  function initStudentHierarchy(facultyId, level, degreeId, majorId) {
+    if (!stuFacultyEl) return;
+    const fallbackFac = stuFacultyEl.options.length > 0 ? stuFacultyEl.options[0].value : '';
+    const chosenFac = (facultyId && Array.from(stuFacultyEl.options).some((o) => o.value === facultyId))
+      ? facultyId
+      : fallbackFac;
+    stuFacultyEl.value = chosenFac;
+    populateStuLevels(chosenFac, level || '', degreeId || '', majorId || '');
+  }
+
+  if (stuFacultyEl) {
+    stuFacultyEl.addEventListener('change', () => populateStuLevels(stuFacultyEl.value, '', '', ''));
+  }
+  if (stuLevelEl) {
+    stuLevelEl.addEventListener('change', () => populateStuDegrees(stuFacultyEl.value, stuLevelEl.value, '', ''));
+  }
+  if (stuDegreeEl) {
+    stuDegreeEl.addEventListener('change', () => populateStuMajors(stuDegreeEl.value, ''));
+  }
+
   function genRandomPass() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$';
     let out = '';
@@ -562,9 +678,13 @@ $usersScript = <<<'HTML'
       document.getElementById('um-id-num').value = item ? item.MatricNumber : '';
       document.getElementById('um-name').value = item ? item.StudentName : '';
       if (item) {
-        document.getElementById('um-major').value = item.Major_ID;
+        initStudentHierarchy(item.Faculty_ID, item.StudyLevel, item.Degree_ID, item.Major_ID);
         document.getElementById('um-gender').value = item.Gender;
         document.getElementById('um-nationality').value = item.Nationality;
+      } else {
+        initStudentHierarchy('', '', '', '');
+        document.getElementById('um-gender').value = 'Male';
+        document.getElementById('um-nationality').value = 'Malaysian';
       }
     } else if (role === 'LECTURER') {
       document.getElementById('um-id-num').value = item ? item.StaffNumber : '';
@@ -590,6 +710,12 @@ $usersScript = <<<'HTML'
     const accId = document.getElementById('um-acc-id').value;
     const role = document.getElementById('um-role').value;
     alertEl.classList.remove('is-visible');
+
+    if (role === 'STUDENT' && !document.getElementById('um-major').value) {
+      alertEl.textContent = 'Please select a valid Faculty, Study Level, Degree, and Major.';
+      alertEl.classList.add('is-visible');
+      return;
+    }
 
     UniLinkUI.setButtonState(btn, 'loading', 'Saving User...');
     const payload = {

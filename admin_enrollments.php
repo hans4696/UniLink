@@ -314,7 +314,7 @@ render_admin_header([
           <button type="button" id="be1-select-all" class="btn btn--ghost">Select All</button>
         </div>
 
-        <div id="be1-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;"></div>
+        <div id="be1-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start;gap:6px;"></div>
 
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
           <button type="button" id="be1-submit-btn" class="btn btn--primary">Enroll Selected</button>
@@ -349,7 +349,7 @@ render_admin_header([
           <button type="button" id="be2-select-all" class="btn btn--ghost">Select All</button>
         </div>
 
-        <div id="be2-list" style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;"></div>
+        <div id="be2-list" style="max-height:190px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));align-content:start;gap:6px;"></div>
 
         <div style="display:flex;justify-content:flex-end;margin-top:12px;">
           <button type="button" id="be2-submit-btn" class="btn btn--primary">Auto-Distribute Evenly</button>
@@ -570,7 +570,12 @@ $enrollScript = <<<HTML
   });
 
   function populateOccSelect(courseId, selectEl) {
+    if (!selectEl) return;
     const list = occsByCourse[courseId] || [];
+    if (list.length === 0) {
+      selectEl.innerHTML = '<option value="">No OCCs created for this course</option>';
+      return;
+    }
     selectEl.innerHTML = list.map((o) =>
       '<option value="' + UniLinkUI.escapeHtml(o.Occ_ID) + '">' + UniLinkUI.escapeHtml(o.OccName) + ' (' + o.ActiveCount + '/' + o.MaxStudents + ')</option>'
     ).join('');
@@ -596,7 +601,7 @@ $enrollScript = <<<HTML
       if (onlyUn && (s.EnrolledCourseIds || []).includes(cid)) return false;
       if (maj && s.Major_ID !== maj) return false;
       if (lvl && s.StudyLevel !== lvl) return false;
-      if (q && !(s.StudentName.toLowerCase().includes(q) || s.MatricNumber.toLowerCase().includes(q))) return false;
+      if (q && !(String(s.StudentName || '').toLowerCase().includes(q) || String(s.MatricNumber || '').toLowerCase().includes(q))) return false;
       return true;
     });
 
@@ -629,23 +634,39 @@ $enrollScript = <<<HTML
       const alertEl = document.getElementById('be1-alert');
       alertEl.classList.remove('is-visible');
       const ids = Array.from(document.querySelectorAll('.be1-stu-cb:checked')).map((c) => c.value);
-      UniLinkUI.setButtonState(btn, 'loading', 'Enrolling...');
-      const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
-        action: 'bulk_select',
-        course_id: be1Course.value,
-        target_occ_id: be1Occ.value,
-        student_ids: ids,
-      });
-      if (!data.success) {
-        UniLinkUI.setButtonState(btn, 'idle');
-        alertEl.textContent = data.message;
+      if (!be1Course.value || !be1Occ.value) {
+        alertEl.textContent = 'Please select a course with an available OCC.';
         alertEl.classList.add('is-visible');
         return;
       }
-      UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
-      AdminUI.showToast(data.message, 'success');
-      await UniLinkUI.wait(650);
-      window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be1Course.value);
+      if (ids.length === 0) {
+        alertEl.textContent = 'Please select at least one student to enroll.';
+        alertEl.classList.add('is-visible');
+        return;
+      }
+      UniLinkUI.setButtonState(btn, 'loading', 'Enrolling...');
+      try {
+        const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
+          action: 'bulk_select',
+          course_id: be1Course.value,
+          target_occ_id: be1Occ.value,
+          student_ids: ids,
+        });
+        if (!data.success) {
+          UniLinkUI.setButtonState(btn, 'idle');
+          alertEl.textContent = data.message;
+          alertEl.classList.add('is-visible');
+          return;
+        }
+        UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
+        AdminUI.showToast(data.message, 'success');
+        await UniLinkUI.wait(650);
+        window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be1Course.value);
+      } catch (err) {
+        UniLinkUI.setButtonState(btn, 'idle');
+        alertEl.textContent = 'Network error while enrolling students.';
+        alertEl.classList.add('is-visible');
+      }
     });
     populateOccSelect(be1Course.value, be1Occ);
     renderBe1();
@@ -660,6 +681,10 @@ $enrollScript = <<<HTML
 
   function renderBe2Occs() {
     const list = occsByCourse[be2Course.value] || [];
+    if (list.length === 0) {
+      be2OccBoxes.innerHTML = '<div class="form-hint" style="grid-column:1/-1;padding:6px 0;">No OCCs created for this course yet.</div>';
+      return;
+    }
     be2OccBoxes.innerHTML = list.map((o) =>
       '<label class="check-card" style="padding:7px 9px;font-size:12px;">' +
       '<input type="checkbox" class="be2-occ-cb" value="' + UniLinkUI.escapeHtml(o.Occ_ID) + '" checked>' +
@@ -675,9 +700,13 @@ $enrollScript = <<<HTML
     const filtered = allStudents.filter((s) => {
       if ((s.EnrolledCourseIds || []).includes(cid)) return false;
       if (maj && s.Major_ID !== maj) return false;
-      if (q && !(s.StudentName.toLowerCase().includes(q) || s.MatricNumber.toLowerCase().includes(q))) return false;
+      if (q && !(String(s.StudentName || '').toLowerCase().includes(q) || String(s.MatricNumber || '').toLowerCase().includes(q))) return false;
       return true;
     });
+    if (filtered.length === 0) {
+      be2List.innerHTML = '<div class="form-hint" style="grid-column:1/-1;padding:12px;">No matching unenrolled students found.</div>';
+      return;
+    }
     const moreHint = filtered.length > 120
       ? '<div class="form-hint" style="grid-column:1/-1;padding:6px 4px;">Showing first 120 of ' + filtered.length + ' students — type in Search above to filter.</div>'
       : '';
@@ -705,22 +734,28 @@ $enrollScript = <<<HTML
       const occIds = Array.from(document.querySelectorAll('.be2-occ-cb:checked')).map((c) => c.value);
       const stuIds = Array.from(document.querySelectorAll('.be2-stu-cb:checked')).map((c) => c.value);
       UniLinkUI.setButtonState(btn, 'loading', 'Distributing...');
-      const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
-        action: 'auto_distribute',
-        course_id: be2Course.value,
-        target_occ_ids: occIds,
-        student_ids: stuIds,
-      });
-      if (!data.success) {
+      try {
+        const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
+          action: 'auto_distribute',
+          course_id: be2Course.value,
+          target_occ_ids: occIds,
+          student_ids: stuIds,
+        });
+        if (!data.success) {
+          UniLinkUI.setButtonState(btn, 'idle');
+          alertEl.textContent = data.message;
+          alertEl.classList.add('is-visible');
+          return;
+        }
+        UniLinkUI.setButtonState(btn, 'success', 'Distributed');
+        AdminUI.showToast(data.message, 'success');
+        await UniLinkUI.wait(700);
+        window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be2Course.value);
+      } catch (err) {
         UniLinkUI.setButtonState(btn, 'idle');
-        alertEl.textContent = data.message;
+        alertEl.textContent = 'Network error while distributing students.';
         alertEl.classList.add('is-visible');
-        return;
       }
-      UniLinkUI.setButtonState(btn, 'success', 'Distributed');
-      AdminUI.showToast(data.message, 'success');
-      await UniLinkUI.wait(700);
-      window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be2Course.value);
     });
     renderBe2Occs();
     renderBe2Students();
@@ -742,45 +777,62 @@ $enrollScript = <<<HTML
     const previewEl = document.getElementById('be3-paste-preview');
     const confirmBtn = document.getElementById('be3-confirm-paste-btn');
     alertEl.classList.remove('is-visible');
-    const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
-      action: 'preview_paste',
-      course_id: be3Course.value,
-      matric_text: document.getElementById('be3-matric-text').value,
-    });
-    if (!data.success) {
-      alertEl.textContent = data.message;
+    try {
+      const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
+        action: 'preview_paste',
+        course_id: be3Course.value,
+        matric_text: document.getElementById('be3-matric-text').value,
+      });
+      if (!data.success) {
+        alertEl.textContent = data.message;
+        alertEl.classList.add('is-visible');
+        return;
+      }
+      validatedPasteIds = (data.ready || []).map((r) => r.student_id);
+      previewEl.innerHTML =
+        '<span class="badge badge--green">' + (data.ready || []).length + ' ready to enroll</span> ' +
+        '<span class="badge badge--amber">' + (data.skipped || []).length + ' already enrolled (skipped)</span> ' +
+        '<span class="badge badge--red">' + (data.invalid || []).length + ' invalid matric</span>';
+      confirmBtn.style.display = validatedPasteIds.length > 0 ? 'inline-flex' : 'none';
+    } catch (err) {
+      alertEl.textContent = 'Network error while validating matric numbers.';
       alertEl.classList.add('is-visible');
-      return;
     }
-    validatedPasteIds = (data.ready || []).map((r) => r.student_id);
-    previewEl.innerHTML =
-      '<span class="badge badge--green">' + (data.ready || []).length + ' ready to enroll</span> ' +
-      '<span class="badge badge--amber">' + (data.skipped || []).length + ' already enrolled (skipped)</span> ' +
-      '<span class="badge badge--red">' + (data.invalid || []).length + ' invalid matric</span>';
-    confirmBtn.style.display = validatedPasteIds.length > 0 ? 'inline-flex' : 'none';
   });
 
   document.getElementById('be3-confirm-paste-btn').addEventListener('click', async () => {
     const btn = document.getElementById('be3-confirm-paste-btn');
-    UniLinkUI.setButtonState(btn, 'loading', 'Enrolling...');
-    const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
-      action: 'confirm_paste',
-      course_id: be3Course.value,
-      target_occ_id: be3Occ.value,
-      student_ids: validatedPasteIds,
-    });
-    if (!data.success) {
-      UniLinkUI.setButtonState(btn, 'idle');
-      AdminUI.showToast(data.message, 'error');
+    const alertEl = document.getElementById('be3-alert');
+    alertEl.classList.remove('is-visible');
+    if (!be3Occ.value) {
+      alertEl.textContent = 'Please select a target OCC.';
+      alertEl.classList.add('is-visible');
       return;
     }
-    UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
-    await UniLinkUI.wait(600);
-    window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be3Course.value);
+    UniLinkUI.setButtonState(btn, 'loading', 'Enrolling...');
+    try {
+      const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
+        action: 'confirm_paste',
+        course_id: be3Course.value,
+        target_occ_id: be3Occ.value,
+        student_ids: validatedPasteIds,
+      });
+      if (!data.success) {
+        UniLinkUI.setButtonState(btn, 'idle');
+        AdminUI.showToast(data.message, 'error');
+        return;
+      }
+      UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
+      await UniLinkUI.wait(600);
+      window.location.href = 'admin_enrollments.php?course_id=' + encodeURIComponent(be3Course.value);
+    } catch (err) {
+      UniLinkUI.setButtonState(btn, 'idle');
+      AdminUI.showToast('Network error while enrolling pasted students.', 'error');
+    }
   });
 
   document.getElementById('download-enrol-csv-sample').addEventListener('click', () => {
-    const csv = "MatricNumber,CourseCode,OccName\nU2101234,WIA2001,OCC 1\nU2103333,WIA2001,OCC 1\n";
+    const csv = "MatricNumber,CourseCode,OccName\\nU2101234,WIA2001,OCC 1\\nU2103333,WIA2001,OCC 1\\n";
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -799,42 +851,52 @@ $enrollScript = <<<HTML
       alertEl.classList.add('is-visible');
       return;
     }
-    const fd = new FormData();
-    fd.append('action', 'preview_csv');
-    fd.append('csv_file', fileIn.files[0]);
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    const res = await fetch('api/admin/enrollments.php', {
-      method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: fd, credentials: 'same-origin'
-    });
-    const data = await res.json();
-    if (!data.success) {
-      alertEl.textContent = data.message;
+    try {
+      const fd = new FormData();
+      fd.append('action', 'preview_csv');
+      fd.append('csv_file', fileIn.files[0]);
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const res = await fetch('api/admin/enrollments.php', {
+        method: 'POST', headers: { 'X-CSRF-Token': csrf }, body: fd, credentials: 'same-origin'
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alertEl.textContent = data.message;
+        alertEl.classList.add('is-visible');
+        return;
+      }
+      validatedCsvRows = data.ready || [];
+      previewEl.innerHTML =
+        '<span class="badge badge--green">' + validatedCsvRows.length + ' ready to enroll</span> ' +
+        '<span class="badge badge--amber">' + (data.skipped || []).length + ' skipped</span> ' +
+        '<span class="badge badge--red">' + (data.invalid || []).length + ' invalid</span>';
+      confirmBtn.style.display = validatedCsvRows.length > 0 ? 'inline-flex' : 'none';
+    } catch (err) {
+      alertEl.textContent = 'Network error while reading CSV file.';
       alertEl.classList.add('is-visible');
-      return;
     }
-    validatedCsvRows = data.ready || [];
-    previewEl.innerHTML =
-      '<span class="badge badge--green">' + validatedCsvRows.length + ' ready to enroll</span> ' +
-      '<span class="badge badge--amber">' + (data.skipped || []).length + ' skipped</span> ' +
-      '<span class="badge badge--red">' + (data.invalid || []).length + ' invalid</span>';
-    confirmBtn.style.display = validatedCsvRows.length > 0 ? 'inline-flex' : 'none';
   });
 
   document.getElementById('be3-confirm-csv-btn').addEventListener('click', async () => {
     const btn = document.getElementById('be3-confirm-csv-btn');
     UniLinkUI.setButtonState(btn, 'loading', 'Importing...');
-    const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
-      action: 'confirm_csv',
-      rows: validatedCsvRows,
-    });
-    if (!data.success) {
+    try {
+      const data = await UniLinkUI.apiPost('api/admin/enrollments.php', {
+        action: 'confirm_csv',
+        rows: validatedCsvRows,
+      });
+      if (!data.success) {
+        UniLinkUI.setButtonState(btn, 'idle');
+        AdminUI.showToast(data.message, 'error');
+        return;
+      }
+      UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
+      await UniLinkUI.wait(600);
+      window.location.reload();
+    } catch (err) {
       UniLinkUI.setButtonState(btn, 'idle');
-      AdminUI.showToast(data.message, 'error');
-      return;
+      AdminUI.showToast('Network error while importing CSV enrollments.', 'error');
     }
-    UniLinkUI.setButtonState(btn, 'success', 'Enrolled');
-    await UniLinkUI.wait(600);
-    window.location.reload();
   });
 })();
 </script>

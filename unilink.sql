@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Dec 02, 2026 at 06:23 PM
+-- Generation Time: Dec 03, 2026 at 12:21 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.2.4
 
@@ -417,6 +417,8 @@ CREATE TABLE `COURSE` (
 --
 
 INSERT INTO `COURSE` (`Course_ID`, `Faculty_ID`, `CourseCode`, `CourseName`, `CreditHours`) VALUES
+('38851361-7e6e-48ca-ae7f-cfc39672db7f', 'FAC001', 'GIG1003', 'BASIC ENTREPRENEURSHIP ENCULTURATION', 3),
+('4a2dd7d6-c78d-42d6-a4e1-e1559f2ea701', 'FAC001', 'GIG1013', 'APPRECIATION OF ETHICS AND CIVILISATIONS', 3),
 ('CRS001', 'FAC001', 'WIA2001', 'Database', 3),
 ('CRS002', 'FAC001', 'WIA2006', 'Systems Analysis and Design', 3),
 ('CRS003', 'FAC001', 'WIA1002', 'Database Structure', 3),
@@ -446,7 +448,8 @@ INSERT INTO `COURSE_OFFERING` (`Offering_ID`, `Course_ID`, `Term_ID`, `IsActive`
 ('0839ffa8-ee43-11f1-a943-620e159eb105', 'CRS002', 'TRM_2627_S1', 1, '2026-12-02 11:25:09'),
 ('083a0106-ee43-11f1-a943-620e159eb105', 'CRS003', 'TRM_2627_S1', 1, '2026-12-02 11:25:09'),
 ('083a014c-ee43-11f1-a943-620e159eb105', 'CRS004', 'TRM_2627_S1', 1, '2026-12-02 11:25:09'),
-('083a0192-ee43-11f1-a943-620e159eb105', 'CRS005', 'TRM_2627_S1', 1, '2026-12-02 11:25:09');
+('083a0192-ee43-11f1-a943-620e159eb105', 'CRS005', 'TRM_2627_S1', 1, '2026-12-02 11:25:09'),
+('eae6335f-b356-4023-b5dd-9b76e3aa5d66', '38851361-7e6e-48ca-ae7f-cfc39672db7f', 'TRM_2627_S1', 1, '2026-12-03 10:50:58');
 
 -- --------------------------------------------------------
 
@@ -488,6 +491,11 @@ CREATE TABLE `ENROL` (
 --
 
 INSERT INTO `ENROL` (`Enrol_ID`, `Student_ID`, `Occ_ID`, `EnrolStatus`, `EnrolledAt`) VALUES
+('1be43de6-c8c6-4744-a528-b49aaa7eec72', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'OCC_WIX1003_1', 'ACTIVE', '2026-12-03 11:19:15'),
+('21c3ecd1-ec5e-4440-8be9-48b312bc52f3', 'STU013', 'f3d3c170-4a31-4c5e-b3fc-2780c305d595', 'ACTIVE', '2026-12-03 11:11:26'),
+('3a7b6b06-1e9c-4259-a5a0-a5c769aa5554', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'OCC_WIA2008_1', 'ACTIVE', '2026-12-02 17:27:52'),
+('3a929de3-6368-4485-980a-4e24d797ecda', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'OCC003', 'ACTIVE', '2026-12-03 11:19:05'),
+('681bc7c6-8aac-43cb-a934-3bf2f19e806c', 'STU015', 'f3d3c170-4a31-4c5e-b3fc-2780c305d595', 'ACTIVE', '2026-12-03 11:11:26'),
 ('8c9f022e-ee2b-11f1-a943-620e159eb105', 'STU1198', 'OCC002', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8c9f05bc-ee2b-11f1-a943-620e159eb105', 'STU1240', 'OCC002', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8c9f0620-ee2b-11f1-a943-620e159eb105', 'STU1235', 'OCC002', 'ACTIVE', '2026-12-02 08:37:03'),
@@ -977,16 +985,19 @@ INSERT INTO `ENROL` (`Enrol_ID`, `Student_ID`, `Occ_ID`, `EnrolStatus`, `Enrolle
 ('8ca0111e-ee2b-11f1-a943-620e159eb105', 'STU1043', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8ca0113c-ee2b-11f1-a943-620e159eb105', 'STU1246', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8ca01164-ee2b-11f1-a943-620e159eb105', 'STU1055', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
-('8ca01182-ee2b-11f1-a943-620e159eb105', 'STU1063', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
+('8ca01182-ee2b-11f1-a943-620e159eb105', 'STU1063', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03');
+INSERT INTO `ENROL` (`Enrol_ID`, `Student_ID`, `Occ_ID`, `EnrolStatus`, `EnrolledAt`) VALUES
 ('8ca011a0-ee2b-11f1-a943-620e159eb105', 'STU1029', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8ca011c8-ee2b-11f1-a943-620e159eb105', 'STU1103', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8ca011e6-ee2b-11f1-a943-620e159eb105', 'STU1127', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
 ('8ca0120e-ee2b-11f1-a943-620e159eb105', 'STU1205', 'OCC_WIX1003_6', 'ACTIVE', '2026-12-02 08:37:03'),
+('b715df36-32a5-4f4f-9cb4-2a6f183f99d5', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'OCC_WIA1002_1', 'ACTIVE', '2026-12-03 11:18:46'),
+('b93449d5-9029-4419-acd0-3b600d5d7cac', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'f3d3c170-4a31-4c5e-b3fc-2780c305d595', 'ACTIVE', '2026-12-03 10:53:23'),
+('ecfaa37d-047d-40ec-b026-17bff26379b5', 'STU014', 'f3d3c170-4a31-4c5e-b3fc-2780c305d595', 'ACTIVE', '2026-12-03 11:11:26'),
 ('ENR001', 'STU001', 'OCC001', 'ACTIVE', '2026-12-02 07:18:49'),
 ('ENR002', 'STU003', 'OCC001', 'ACTIVE', '2026-12-02 07:18:49'),
 ('ENR003', 'STU004', 'OCC001', 'ACTIVE', '2026-12-02 07:18:49'),
-('ENR004', 'STU005', 'OCC001', 'ACTIVE', '2026-12-02 07:18:49');
-INSERT INTO `ENROL` (`Enrol_ID`, `Student_ID`, `Occ_ID`, `EnrolStatus`, `EnrolledAt`) VALUES
+('ENR004', 'STU005', 'OCC001', 'ACTIVE', '2026-12-02 07:18:49'),
 ('ENR005', 'STU002', 'OCC002', 'ACTIVE', '2026-12-02 07:18:49'),
 ('ENR007', 'STU004', 'OCC003', 'ACTIVE', '2026-12-02 07:18:49'),
 ('ENR_ACC001_WIA1002', 'STU001', 'OCC_WIA1002_1', 'ACTIVE', '2026-12-02 08:16:56'),
@@ -1092,7 +1103,8 @@ INSERT INTO `ENROL` (`Enrol_ID`, `Student_ID`, `Occ_ID`, `EnrolStatus`, `Enrolle
 ('ENR_STU025_WIA2001', 'STU025', 'OCC001', 'ACTIVE', '2026-12-02 08:25:14'),
 ('ENR_STU025_WIA2006', 'STU025', 'OCC_WIA2006_3', 'ACTIVE', '2026-12-02 08:25:14'),
 ('ENR_STU025_WIA2008', 'STU025', 'OCC_WIA2008_1', 'ACTIVE', '2026-12-02 08:25:14'),
-('ENR_STU025_WIX1003', 'STU025', 'OCC_WIX1003_3', 'ACTIVE', '2026-12-02 08:25:14');
+('ENR_STU025_WIX1003', 'STU025', 'OCC_WIX1003_3', 'ACTIVE', '2026-12-02 08:25:14'),
+('f6736d5e-2cfc-4368-9b15-4edadb22db37', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'OCC001', 'ACTIVE', '2026-12-03 11:18:59');
 
 -- --------------------------------------------------------
 
@@ -1130,7 +1142,9 @@ CREATE TABLE `GROUPING_OCC` (
 
 INSERT INTO `GROUPING_OCC` (`GroupingOcc_ID`, `Grouping_ID`, `Occ_ID`) VALUES
 ('109a32e6-7af8-4eee-aba5-17340b7688f1', '18a1589a-a672-45c1-9e07-42b2570f30c2', 'OCC_WIA2006_3'),
-('92bf92bb-6ffa-4bde-b813-545d5b00e8f2', 'b93d199f-e9b7-48f7-95eb-89911c071c23', 'OCC003');
+('46a74e2a-a18b-4713-80b7-ff18fecb32a9', '1dd35438-6ff3-4dea-8ede-46c2af719d9f', 'OCC_WIA1002_2'),
+('92bf92bb-6ffa-4bde-b813-545d5b00e8f2', 'b93d199f-e9b7-48f7-95eb-89911c071c23', 'OCC003'),
+('45e52af9-607e-4751-8e15-ac9f7c41cfd8', 'fcab1e0b-d1c6-4018-8efc-a6f990a84f5e', 'OCC_WIA1002_1');
 
 -- --------------------------------------------------------
 
@@ -1173,7 +1187,10 @@ CREATE TABLE `GROUPING_PROJECT` (
 
 INSERT INTO `GROUPING_PROJECT` (`Grouping_ID`, `Term_ID`, `Tutor_ID`, `CreatedByStudent_ID`, `GroupingType`, `Course_ID`, `Title`, `Description`, `MinGroupSize`, `MaxGroupSize`, `OccRule`, `GenderRule`, `MinMale`, `MaxMale`, `MinFemale`, `MaxFemale`, `NationalityRule`, `MaxLocal`, `MaxForeign`, `TargetAudienceType`, `TargetStudyLevel`, `Deadline`, `LockOverride`, `DeadlineProcessed`, `CreatedAt`, `UpdatedAt`) VALUES
 ('18a1589a-a672-45c1-9e07-42b2570f30c2', 'TRM_2627_S1', 'TUT002', NULL, 'COURSE', 'CRS002', 'SAD Group Project (30%)', 'Working in teams, you will experience the important phases involved in SDLC from initial\ndomain investigation and requirements elicitation to system architecture modeling, UI/UX\ndesign, and functional prototyping. This initiative bridges abstract theoretical methodologies with practical software development practices.', 4, 5, 'SAME_OCC', 'NONE', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, NULL, NULL, NULL, 'AUTO', 0, '2026-12-02 08:21:42', '2026-12-02 08:21:42'),
-('b93d199f-e9b7-48f7-95eb-89911c071c23', 'TRM_2627_S1', 'TUT003', NULL, 'COURSE', 'CRS002', 'SAD Final Group Project (25%)', NULL, 5, 6, 'SAME_OCC', 'MIXED', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, NULL, NULL, NULL, 'AUTO', 0, '2026-12-02 16:36:35', '2026-12-02 16:36:35');
+('1dd35438-6ff3-4dea-8ede-46c2af719d9f', 'TRM_2627_S1', 'TUT003', NULL, 'COURSE', 'CRS003', 'DS - Final Group Project', NULL, 4, 5, 'SAME_OCC', 'NONE', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, NULL, NULL, NULL, 'AUTO', 0, '2026-12-03 11:15:50', '2026-12-03 11:15:50'),
+('86769179-3eb3-4211-92fe-032a052503c2', 'TRM_2627_S1', NULL, 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'EVENT', NULL, 'UM Hackathon 2026', NULL, 5, 5, 'NOT_APPLICABLE', 'NONE', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, 'ALL', NULL, '2026-12-18 20:05:00', 'AUTO', 0, '2026-12-03 10:47:45', '2026-12-03 10:47:45'),
+('b93d199f-e9b7-48f7-95eb-89911c071c23', 'TRM_2627_S1', 'TUT003', NULL, 'COURSE', 'CRS002', 'SAD Final Group Project (25%)', NULL, 5, 6, 'SAME_OCC', 'MIXED', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, NULL, NULL, NULL, 'AUTO', 0, '2026-12-02 16:36:35', '2026-12-02 16:36:35'),
+('fcab1e0b-d1c6-4018-8efc-a6f990a84f5e', 'TRM_2627_S1', 'TUT003', NULL, 'COURSE', 'CRS003', 'DS - Final Group Project', NULL, 4, 5, 'SAME_OCC', 'NONE', NULL, NULL, NULL, NULL, 'NONE', NULL, NULL, NULL, NULL, NULL, 'AUTO', 0, '2026-12-03 11:15:50', '2026-12-03 11:15:50');
 
 -- --------------------------------------------------------
 
@@ -1254,6 +1271,7 @@ CREATE TABLE `OCC` (
 --
 
 INSERT INTO `OCC` (`Occ_ID`, `Course_ID`, `Term_ID`, `Tutor_ID`, `OccName`, `MaxStudents`, `Venue`, `ScheduleDay`, `ScheduleTime`) VALUES
+('f3d3c170-4a31-4c5e-b3fc-2780c305d595', '38851361-7e6e-48ca-ae7f-cfc39672db7f', 'TRM_2627_S1', 'TUT001', 'OCC 1', 35, NULL, NULL, NULL),
 ('OCC001', 'CRS001', 'TRM_2627_S1', 'TUT001', 'OCC 1', 40, 'DK1', 'Monday', '10:00 AM - 12:00 PM'),
 ('OCC002', 'CRS001', 'TRM_2627_S1', 'TUT001', 'OCC 2', 40, 'DK2', 'Tuesday', '02:00 PM - 04:00 PM'),
 ('OCC003', 'CRS002', 'TRM_2627_S1', 'TUT003', 'OCC 1', 35, 'BK1', 'Wednesday', '09:00 AM - 11:00 AM'),
@@ -1352,7 +1370,8 @@ CREATE TABLE `RECRUITMENT_POST` (
 --
 
 INSERT INTO `RECRUITMENT_POST` (`Post_ID`, `Grouping_ID`, `Team_ID`, `Student_ID`, `Title`, `Description`, `PostStatus`, `IsReposted`, `RepostedAt`, `CloseReason`, `CreatedAt`, `UpdatedAt`) VALUES
-('5abbadc9-0fe6-46b3-8964-edc3d59cb8c5', 'b93d199f-e9b7-48f7-95eb-89911c071c23', '0867a3ae-437d-4ada-95f5-9a4b354452ab', 'STU1003', 'Looking for teammates', 'Looking for teammate who good at coding', 'OPEN', 0, NULL, 'NONE', '2026-12-02 16:38:15', '2026-12-02 16:38:15');
+('5abbadc9-0fe6-46b3-8964-edc3d59cb8c5', 'b93d199f-e9b7-48f7-95eb-89911c071c23', '0867a3ae-437d-4ada-95f5-9a4b354452ab', 'STU1003', 'Looking for teammates', 'Looking for teammate who good at coding', 'OPEN', 0, NULL, 'NONE', '2026-12-02 16:38:15', '2026-12-02 16:38:15'),
+('86f634e5-8e28-45c4-8f25-077f751c5bac', '86769179-3eb3-4211-92fe-032a052503c2', 'e59c554f-95f1-4694-87ed-20e3e7785aba', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', '2 C# developer, 2 UI/UX designer', NULL, 'OPEN', 0, NULL, 'NONE', '2026-12-03 10:47:45', '2026-12-03 10:47:45');
 
 -- --------------------------------------------------------
 
@@ -1371,7 +1390,9 @@ CREATE TABLE `RECRUITMENT_POST_SKILL` (
 --
 
 INSERT INTO `RECRUITMENT_POST_SKILL` (`PostSkill_ID`, `Post_ID`, `Skill_ID`) VALUES
-('fa851d6e-aee7-46a6-9622-c363d4bdaa72', '5abbadc9-0fe6-46b3-8964-edc3d59cb8c5', 'SKL001');
+('fa851d6e-aee7-46a6-9622-c363d4bdaa72', '5abbadc9-0fe6-46b3-8964-edc3d59cb8c5', 'SKL001'),
+('b1b78c08-33c1-472f-a1e1-19e7cc45fbc2', '86f634e5-8e28-45c4-8f25-077f751c5bac', 'SKL001'),
+('9853ef89-1f11-41ac-8212-73ed5fe33578', '86f634e5-8e28-45c4-8f25-077f751c5bac', 'SKL002');
 
 -- --------------------------------------------------------
 
@@ -1743,7 +1764,8 @@ CREATE TABLE `TEAM` (
 --
 
 INSERT INTO `TEAM` (`Team_ID`, `Grouping_ID`, `TeamName`, `LeaderStudent_ID`, `TeamStatus`, `ChatPlatform`, `ChatLink`, `TeamNote`, `CreatedAt`, `UpdatedAt`) VALUES
-('0867a3ae-437d-4ada-95f5-9a4b354452ab', 'b93d199f-e9b7-48f7-95eb-89911c071c23', 'ByteBuilders', 'STU1003', 'RECRUITING', NULL, NULL, NULL, '2026-12-02 16:38:15', '2026-12-02 16:38:15');
+('0867a3ae-437d-4ada-95f5-9a4b354452ab', 'b93d199f-e9b7-48f7-95eb-89911c071c23', 'ByteBuilders', 'STU1003', 'RECRUITING', NULL, NULL, NULL, '2026-12-02 16:38:15', '2026-12-02 16:38:15'),
+('e59c554f-95f1-4694-87ed-20e3e7785aba', '86769179-3eb3-4211-92fe-032a052503c2', 'CodeCrafters', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', 'RECRUITING', NULL, NULL, NULL, '2026-12-03 10:47:45', '2026-12-03 10:47:45');
 
 -- --------------------------------------------------------
 
@@ -1784,6 +1806,7 @@ CREATE TABLE `TEAM_MEMBER` (
 --
 
 INSERT INTO `TEAM_MEMBER` (`TeamMember_ID`, `Grouping_ID`, `Team_ID`, `Student_ID`, `RoleName`, `IsLeader`, `AssignedByLecturer`, `JoinedAt`) VALUES
+('865dec81-bd1e-4ea4-85ab-12b6cb23c2c3', '86769179-3eb3-4211-92fe-032a052503c2', 'e59c554f-95f1-4694-87ed-20e3e7785aba', 'f60b0e8e-7eae-441b-87e6-a6e9cdfd1187', NULL, 1, 0, '2026-12-03 10:47:45'),
 ('f9747560-7847-4de8-8ef6-1b5b61e115b3', 'b93d199f-e9b7-48f7-95eb-89911c071c23', '0867a3ae-437d-4ada-95f5-9a4b354452ab', 'STU1003', NULL, 1, 0, '2026-12-02 16:38:15');
 
 -- --------------------------------------------------------
